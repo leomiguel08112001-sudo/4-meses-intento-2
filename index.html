@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Feliz 4 meses ❤️</title>
+<style>
+  body {
+    margin: 0;
+    background: radial-gradient(circle at center, #2a0d45, #0a0215);
+    overflow: hidden;
+  }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<script>
+const PHRASE = "feliz 4 meses, mi vida como no amarte.";
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+let W, H;
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let particles = [];
+
+// --- Función para dibujar un corazón ---
+function drawHeart(g, x, y, s, color="#ff3b7b"){
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  g.beginPath();
+  g.moveTo(0, -2.2);
+  g.bezierCurveTo(2.2,-4.6, 6.2,-3.8, 6.2,-0.6);
+  g.bezierCurveTo(6.2,2.2, 3.2,4.2, 0,6.2);
+  g.bezierCurveTo(-3.2,4.2, -6.2,2.2, -6.2,-0.6);
+  g.bezierCurveTo(-6.2,-3.8, -2.2,-4.6, 0,-2.2);
+  g.closePath();
+  g.fillStyle = color;
+  g.fill();
+  g.restore();
+}
+
+// --- Crear partículas a partir de texto ---
+function generateParticles(){
+  const off = document.createElement("canvas");
+  const octx = off.getContext("2d");
+  off.width = W;
+  off.height = H;
+
+  octx.fillStyle = "#fff";
+  octx.font = "bold 60px Arial";
+  const textW = octx.measureText(PHRASE).width;
+  octx.fillText(PHRASE, (W-textW)/2, H/2);
+
+  const data = octx.getImageData(0,0,W,H).data;
+  particles = [];
+  for(let y=0;y<H;y+=8){
+    for(let x=0;x<W;x+=8){
+      const i = (y*W+x)*4;
+      if(data[i+3] > 128){
+        particles.push({x, y});
+      }
+    }
+  }
+}
+generateParticles();
+
+// --- Animación ---
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{
+    drawHeart(ctx, p.x, p.y, 0.6/2);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
